@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VanRaksha Admin</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .admin-tabs { display:flex; gap:4px; background:var(--gray-100); border-radius:var(--radius-md); padding:4px; margin-bottom:24px; }
+    .admin-tab { flex:1; padding:9px; font-size:13px; font-weight:500; border:none; background:transparent; border-radius:8px; cursor:pointer; color:var(--gray-400); }
+    .admin-tab.active { background:var(--white); color:var(--gray-900); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .admin-section { display:none; }
+    .admin-section.active { display:block; }
+    table { width:100%; border-collapse:collapse; background:var(--white); border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--gray-100); }
+    th, td { text-align:left; padding:12px 14px; font-size:13px; border-bottom:1px solid var(--gray-100); }
+    th { background:var(--gray-50); font-weight:600; color:var(--gray-700); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+    td { color:var(--gray-700); }
+    td button { margin-right:6px; }
+    .table-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .table-wrap { overflow-x:auto; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+
+<!-- GATE: shown to non-admins / logged out users -->
+<div id="admin-gate" class="wrapper" style="max-width:380px;padding-top:80px;">
+  <div class="modal-box" style="border:1px solid var(--gray-100);margin:0 auto;">
+    <div class="modal-title">VanRaksha Admin</div>
+    <form id="gate-form">
+      <div class="form-group">
+        <label class="form-label" for="gate-email">Admin Email</label>
+        <input class="form-input" id="gate-email" type="email" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="gate-password">Password</label>
+        <input class="form-input" id="gate-password" type="password" required autocomplete="current-password"/>
+      </div>
+      <div class="form-error" id="gate-error"></div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Log in</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" class="hidden">
+  <nav>
+    <a class="nav-brand" href="#"><i class="ti ti-shield-lock"></i> VanRaksha Admin</a>
+    <div class="nav-right">
+      <span style="font-size:12px;color:var(--gray-400);" id="admin-email-display"></span>
+      <a href="index.html" class="nav-icon-btn" title="Back to site"><i class="ti ti-arrow-left"></i></a>
+      <button class="nav-icon-btn" id="admin-logout" title="Log out"><i class="ti ti-logout"></i></button>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-num" id="stat-total-questions">0</div><div class="stat-lbl">Questions</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-total-affairs">0</div><div class="stat-lbl">Current Affairs</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-total-categories">0</div><div class="stat-lbl">Categories</div></div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-section="section-questions">Questions</button>
+      <button class="admin-tab" data-section="section-affairs">Current Affairs</button>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div id="section-questions" class="admin-section active">
+      <div class="table-header">
+        <h3 style="font-size:14px;">Manage Questions</h3>
+        <button class="btn btn-primary btn-sm" id="add-question-btn"><i class="ti ti-plus"></i> Add Question</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Category</th><th>Difficulty</th><th>Actions</th></tr></thead>
+          <tbody id="questions-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CURRENT AFFAIRS -->
+    <div id="section-affairs" class="admin-section">
+      <div class="table-header">
+        <h3 style="font-size:14px;">Manage Current Affairs</h3>
+        <button class="btn btn-primary btn-sm" id="add-affair-btn"><i class="ti ti-plus"></i> Add Current Affair</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="affairs-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION MODAL -->
+<div class="modal-overlay hidden" id="question-modal">
+  <div class="modal-box" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="modal-title" id="question-modal-title">Add Question</div>
+      <button class="nav-icon-btn" id="question-modal-close"><i class="ti ti-x"></i></button>
+    </div>
+    <form id="question-form">
+      <div class="form-group">
+        <label class="form-label">Question Text</label>
+        <textarea class="form-textarea" id="q-text" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Options</label>
+        <div id="options-wrap"></div>
+        <button type="button" class="btn btn-sm" id="add-option-btn" style="margin-top:6px;">+ Add Option</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correct Answer Index (0-based)</label>
+        <input class="form-input" id="q-answer" type="number" min="0" value="0" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input class="form-input" id="q-category" type="text" placeholder="e.g. forestry"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        <select class="form-select" id="q-difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Explanation</label>
+        <textarea class="form-textarea" id="q-explanation"></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Save Question</button>
+    </form>
+  </div>
+</div>
+
+<!-- AFFAIR MODAL -->
+<div class="modal-overlay hidden" id="affair-modal">
+  <div class="modal-box" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="modal-title" id="affair-modal-title">Add Current Affair</div>
+      <button class="nav-icon-btn" id="affair-modal-close"><i class="ti ti-x"></i></button>
+    </div>
+    <form id="affair-form">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" id="a-title" type="text" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="a-description" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input class="form-input" id="a-category" type="text" placeholder="e.g. national"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="a-date" type="text" placeholder="e.g. June 2026"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Image URL (optional)</label>
+        <input class="form-input" id="a-image" type="url" placeholder="https://..."/>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Save Current Affair</button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

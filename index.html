@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VanRaksha – UKPSC ACF/FRO Exam Prep</title>
+  <meta name="description" content="VanRaksha — Forestry, Wildlife, Ecology, Environment & Uttarakhand GK exam preparation for UKPSC ACF/FRO."/>
+  <meta name="theme-color" content="#185FA5"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" href="icons/icon-192.png"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">
+    <i class="ti ti-trees"></i> VanRaksha
+  </a>
+  <div class="nav-right">
+    <div class="nav-score" id="nav-score">Score: 0 / 0</div>
+    <button class="nav-icon-btn" id="theme-toggle" title="Toggle dark mode"><i class="ti ti-moon"></i></button>
+    <button class="nav-icon-btn" id="notif-btn" title="Enable notifications"><i class="ti ti-bell"></i></button>
+    <div id="nav-user-slot"></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="wrapper">
+
+  <div id="announcements-bar"></div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="mock">
+      <i class="ti ti-list-check"></i><span>Mock Test</span>
+    </button>
+    <button class="tab" data-tab="affairs">
+      <i class="ti ti-news"></i><span>Current Affairs</span>
+    </button>
+    <button class="tab" data-tab="bookmarks">
+      <i class="ti ti-bookmark"></i><span>Bookmarks</span>
+    </button>
+    <button class="tab" data-tab="leaderboard">
+      <i class="ti ti-trophy"></i><span>Leaderboard</span>
+    </button>
+    <button class="tab" data-tab="dashboard">
+      <i class="ti ti-chart-dots"></i><span>Dashboard</span>
+    </button>
+    <button class="tab" data-tab="results">
+      <i class="ti ti-chart-bar"></i><span>Results</span>
+    </button>
+  </div>
+
+  <!-- ── MOCK TEST ── -->
+  <div id="mock" class="section active">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" id="s-total">0</div>
+        <div class="stat-lbl">Questions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-correct" style="color:var(--green)">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-wrong" style="color:var(--red)">0</div>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+    </div>
+
+    <div class="timer-bar" id="timer-bar">
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-actions">
+        <select class="form-select" id="timer-select" style="width:auto;padding:6px 10px;font-size:12px;">
+          <option value="10">10 min</option>
+          <option value="15" selected>15 min</option>
+          <option value="30">30 min</option>
+          <option value="60">60 min</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="timer-start">Start</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" id="quiz-search" type="text" placeholder="Search questions..."/>
+    </div>
+
+    <div class="cat-bar" id="mock-cats"></div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="prog-label">0 of 0 answered</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    </div>
+
+    <div id="quiz-container"></div>
+  </div>
+
+  <!-- ── CURRENT AFFAIRS ── -->
+  <div id="affairs" class="section">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" id="news-search" type="text" placeholder="Search current affairs..."/>
+    </div>
+    <div class="cat-bar" id="news-cats"></div>
+    <div id="news-container"></div>
+  </div>
+
+  <!-- ── BOOKMARKS ── -->
+  <div id="bookmarks" class="section">
+    <div id="bookmarks-container"></div>
+  </div>
+
+  <!-- ── LEADERBOARD ── -->
+  <div id="leaderboard" class="section">
+    <div class="lb-toggle" id="lb-toggle">
+      <button class="active" data-period="daily">Daily</button>
+      <button data-period="weekly">Weekly</button>
+      <button data-period="monthly">Monthly</button>
+    </div>
+    <div id="leaderboard-container"></div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div id="dashboard" class="section">
+    <div id="dashboard-container"></div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div id="results" class="section">
+    <div class="stats-bar" style="margin-bottom:24px">
+      <div class="stat-card">
+        <div class="stat-num" id="r-pct" style="color:var(--blue)">0%</div>
+        <div class="stat-lbl">Accuracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="r-cor" style="color:var(--green)">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="r-wrg" style="color:var(--red)">0</div>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+    </div>
+    <div id="result-list"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>VanRaksha &copy; 2026 &mdash; Practice smarter, score higher. Built for UKPSC ACF/FRO aspirants.</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay hidden" id="auth-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="modal-title" id="auth-modal-title">Log in to VanRaksha</div>
+      <button class="nav-icon-btn" id="auth-close"><i class="ti ti-x"></i></button>
+    </div>
+
+    <button class="btn" id="google-login-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">
+      <i class="ti ti-brand-google"></i> Continue with Google
+    </button>
+    <div class="divider">or</div>
+
+    <form id="auth-form">
+      <div class="form-group" id="name-field-group" style="display:none;">
+        <label class="form-label" for="auth-name">Name</label>
+        <input class="form-input" id="auth-name" type="text" autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="auth-email">Email</label>
+        <input class="form-input" id="auth-email" type="email" autocomplete="email" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="auth-password">Password</label>
+        <input class="form-input" id="auth-password" type="password" autocomplete="current-password" required/>
+      </div>
+      <div class="form-error" id="auth-error"></div>
+      <button class="btn btn-primary" id="auth-submit-btn" type="submit" style="width:100%;">Log in</button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="auth-switch-text">Don't have an account?</span>
+      <a id="auth-switch-link">Sign up</a>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

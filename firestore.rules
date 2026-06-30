@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// ============================================================
+// VanRaksha — Firestore Security Rules
+// Admin access is enforced here via email whitelist — this MUST
+// match the ADMIN_EMAILS array in js/firebase.js. Client-side
+// checks alone are not security; these rules are the real gate.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Keep this list in sync with ADMIN_EMAILS in js/firebase.js
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'your-admin-email@gmail.com'
+      ];
+    }
+
+    function validQuestion(data) {
+      return data.question is string && data.question.size() > 0 && data.question.size() < 2000
+        && data.options is list && data.options.size() >= 2 && data.options.size() <= 8
+        && data.answer is int && data.answer >= 0 && data.answer < data.options.size();
+    }
+
+    function validAffair(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 300
+        && data.description is string && data.description.size() < 2000;
+    }
+
+    // ── USERS ──────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── QUESTIONS (public read, admin write) ────────────────
+    match /questions/{questionId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validQuestion(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ── CURRENT AFFAIRS (public read, admin write) ──────────
+    match /current_affairs/{affairId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validAffair(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ── CATEGORIES (public read, admin write) ───────────────
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── TEST RESULTS (user writes own, reads own; admin reads all) ─
+    match /test_results/{resultId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false; // results are immutable once written
+    }
+
+    // ── BOOKMARKS (user owns their own bookmark docs) ───────
+    match /bookmarks/{bookmarkId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // ── ANNOUNCEMENTS (public read, admin write) ────────────
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── LEADERBOARD (public read, user writes own entry only) ─
+    match /leaderboard/{entryId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+  }
+}
