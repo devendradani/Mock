@@ -1,4 +1,4 @@
-# VanRaksha — UKPSC ACF/FRO Exam Prep Platform
+# mock — UKPSC ACF/FRO Exam Prep Platform
 
 A production-ready educational web platform covering Forestry, Silviculture,
 Wildlife, Ecology, Environment, Uttarakhand GK, and Current Affairs, built on
